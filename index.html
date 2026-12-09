@@ -176,29 +176,6 @@ function formatTodayDate(offsetDays = 0) {
   return d.toLocaleDateString('ru-RU', { day: 'numeric', month: 'long' });
 }
 
-let audioCtx = null;
-function getAudioCtx() {
-  if (!audioCtx) {
-    const AC = window.AudioContext || window.webkitAudioContext;
-    if (!AC) return null;
-    audioCtx = new AC();
-  }
-  if (audioCtx.state === 'suspended') audioCtx.resume();
-  return audioCtx;
-}
-function playSynthJingle() {
-  const ctx = getAudioCtx(); if (!ctx) return 0;
-  const melody = [ { n: 659, d: 0.26 }, { n: 659, d: 0.26 }, { n: 659, d: 0.5 }, { n: 659, d: 0.26 }, { n: 659, d: 0.26 }, { n: 659, d: 0.5 }, { n: 659, d: 0.26 }, { n: 783, d: 0.26 }, { n: 523, d: 0.26 }, { n: 587, d: 0.26 }, { n: 659, d: 0.8 }, { n: 698, d: 0.26 }, { n: 698, d: 0.26 }, { n: 698, d: 0.5 }, { n: 698, d: 0.26 }, { n: 659, d: 0.26 }, { n: 659, d: 0.5 }, { n: 659, d: 0.26 }, { n: 587, d: 0.26 }, { n: 587, d: 0.26 }, { n: 659, d: 0.26 }, { n: 587, d: 0.5 }, { n: 783, d: 0.5 } ];
-  let t = ctx.currentTime, total = 0;
-  melody.forEach(({ n, d }) => {
-    const osc = ctx.createOscillator(), gain = ctx.createGain();
-    osc.type = 'triangle'; osc.frequency.value = n;
-    gain.gain.setValueAtTime(0.0001, t); gain.gain.exponentialRampToValueAtTime(0.13, t + 0.02); gain.gain.exponentialRampToValueAtTime(0.0001, t + d * 0.95);
-    osc.connect(gain); gain.connect(ctx.destination); osc.start(t); osc.stop(t + d); t += d; total += d;
-  });
-  return total;
-}
-
 function updateCountdown() {
   const now = new Date(); const diff = TARGET - now;
   const daysEl = document.getElementById('cdDays'), timeEl = document.getElementById('cdTime');
@@ -224,11 +201,32 @@ function startSnowfall() {
 async function startReveal() {
   if (isRevealing) return; isRevealing = true;
   const btn = document.getElementById('askBtn'); btn.disabled = true;
+  
+  // ВАЖНО: Запускаем музыку сразу при клике, но тихо (чтобы браузер разрешил)
+  const song = document.getElementById('song');
+  if (song) {
+    song.volume = 0;
+    const playPromise = song.play();
+    if (playPromise !== undefined) {
+      playPromise.catch(err => {
+        console.warn("Браузер заблокировал музыку:", err);
+        // Если не получилось - покажем на экране (только для дебага)
+        const errDiv = document.createElement('div');
+        errDiv.style.cssText = "position:fixed; top:10px; left:10px; background:red; color:white; padding:10px; z-index:9999; font-size:12px; border-radius:10px;";
+        errDiv.textContent = "Ошибка аудио: " + err.message;
+        document.body.appendChild(errDiv);
+      });
+    }
+  }
+
   startSnowfall(); await sleep(750);
   document.getElementById('whiteWash').classList.add('active'); await sleep(800);
   populateReveal(); await sleep(350);
   document.getElementById('whiteWash').classList.remove('active'); await sleep(750);
+  
+  // Снеговик начинает петь, музыка плавно становится громкой
   startSinging();
+  
   btn.textContent = '🎄 ещё раз?'; btn.disabled = false; isRevealing = false;
 }
 function sleep(ms) { return new Promise(r => setTimeout(r, ms)); }
@@ -284,19 +282,21 @@ function startSinging() {
   document.getElementById('snowman').classList.add('singing');
   document.getElementById('smMouth').classList.add('singing');
   showMusicNotes();
-   const song = document.getElementById('song'); let synthDuration = 0;
-  if (song) {
-    song.volume = 0.65;
-    const playPromise = song.play();
-    if (playPromise !== undefined) { 
-      playPromise.then(() => { song.onended = stopSinging; }).catch(() => { synthDuration = playSynthJingle(); }); 
-    }
-  } else { 
-    synthDuration = playSynthJingle(); 
+  const song = document.getElementById('song');
+  
+  if (song && !song.paused) {
+    // Плавно делаем громко
+    let vol = 0;
+    const fadeIn = setInterval(() => {
+      if (vol < 0.65) { vol += 0.05; song.volume = Math.min(vol, 0.65); } 
+      else { clearInterval(fadeIn); }
+    }, 50);
+    song.onended = stopSinging;
   }
-  const duration = synthDuration > 0 ? synthDuration * 1000 + 300 : 18000;
+
+  // Ограничиваем по времени на всякий случай
   if (singTimeout) clearTimeout(singTimeout);
-  singTimeout = setTimeout(stopSinging, duration);
+  singTimeout = setTimeout(stopSinging, 18000);
 }
 function stopSinging() {
   document.getElementById('snowman').classList.remove('singing');
