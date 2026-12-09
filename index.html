@@ -284,12 +284,16 @@ function startSinging() {
   document.getElementById('snowman').classList.add('singing');
   document.getElementById('smMouth').classList.add('singing');
   showMusicNotes();
-  const song = document.getElementById('song'); let synthDuration = 0;
-  if (song && !song.error && song.readyState >= 2) {
-    song.currentTime = 0; song.volume = 0.65;
+   const song = document.getElementById('song'); let synthDuration = 0;
+  if (song) {
+    song.volume = 0.65;
     const playPromise = song.play();
-    if (playPromise !== undefined) { playPromise.then(() => { song.onended = stopSinging; }).catch(() => { synthDuration = playSynthJingle(); }); }
-  } else { synthDuration = playSynthJingle(); }
+    if (playPromise !== undefined) { 
+      playPromise.then(() => { song.onended = stopSinging; }).catch(() => { synthDuration = playSynthJingle(); }); 
+    }
+  } else { 
+    synthDuration = playSynthJingle(); 
+  }
   const duration = synthDuration > 0 ? synthDuration * 1000 + 300 : 18000;
   if (singTimeout) clearTimeout(singTimeout);
   singTimeout = setTimeout(stopSinging, duration);
