@@ -1,0 +1,319 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Сколько дней до Нового года 2027?</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: 'Segoe UI', system-ui, sans-serif; background: linear-gradient(135deg, #e0d4f7, #c9b8f0, #b8a2e8); min-height: 100vh; overflow-x: hidden; user-select: none; }
+  .bg-pattern { position: fixed; inset: 0; pointer-events: none; z-index: 0; overflow: hidden; }
+  .bg-snow { position: absolute; color: #ffffff; opacity: 0.18; animation: bgSpin 22s linear infinite; text-shadow: 0 0 8px rgba(255,255,255,0.4); }
+  @keyframes bgSpin { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+  .bg-snow.pulse { animation: bgPulse 8s ease-in-out infinite, bgSpin 30s linear infinite; }
+  @keyframes bgPulse { 0%, 100% { opacity: 0.12; } 50% { opacity: 0.30; } }
+  .loader { position: fixed; inset: 0; background: linear-gradient(135deg, #e0d4f7, #c9b8f0); z-index: 1000; display: flex; justify-content: center; align-items: center; transition: filter 0.8s ease, opacity 0.8s ease; }
+  .loader.hide { filter: blur(24px); opacity: 0; pointer-events: none; }
+  .loader-title { position: absolute; top: 18%; left: 50%; transform: translateX(-50%); width: 100%; text-align: center; font-size: clamp(15px, 4vw, 22px); color: #4a2a7a; font-weight: bold; line-height: 1.4; padding: 0 24px; }
+  .loader-spinner { font-size: 90px; animation: spin 2.2s linear infinite; filter: drop-shadow(0 0 24px rgba(180, 150, 220, 0.7)); }
+  @keyframes spin { to { transform: rotate(360deg); } }
+  .loader-credit { position: absolute; bottom: 36px; left: 50%; transform: translateX(-50%); font-size: 13px; color: #6a4a9a; opacity: 0.75; letter-spacing: 2px; }
+  .main { min-height: 100vh; display: flex; flex-direction: column; justify-content: center; align-items: center; padding: 24px 16px 60px; position: relative; z-index: 1; }
+  .snowman { position: relative; width: 240px; height: 340px; margin: 10px auto 10px; transition: transform 0.3s; transform-origin: center bottom; }
+  .snowman.singing { animation: snowBounce 0.55s ease-in-out infinite; }
+  @keyframes snowBounce { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-7px); } }
+  .sm-torso { position: absolute; bottom: 0; left: 50%; transform: translateX(-50%); width: 180px; height: 180px; background: radial-gradient(circle at 35% 30%, #ffffff, #dde6f0); border-radius: 50%; box-shadow: inset -12px -12px 30px rgba(150,180,220,0.35), 0 8px 22px rgba(100,120,180,0.28); z-index: 1; }
+  .sm-button1, .sm-button2, .sm-button3 { position: absolute; width: 13px; height: 13px; background: #2a2a3a; border-radius: 50%; left: 50%; transform: translateX(-50%); box-shadow: inset -1px -1px 2px rgba(255,255,255,0.5); }
+  .sm-button1 { top: 48px; } .sm-button2 { top: 86px; } .sm-button3 { top: 124px; }
+  .sm-head { position: absolute; top: 50px; left: 50%; transform: translateX(-50%); width: 120px; height: 120px; background: radial-gradient(circle at 35% 30%, #ffffff, #e8eef5); border-radius: 50%; box-shadow: inset -10px -10px 24px rgba(150,180,220,0.35), 0 5px 18px rgba(100,120,180,0.22); z-index: 2; }
+  .sm-eye-left, .sm-eye-right { position: absolute; width: 12px; height: 12px; background: #1a1a2a; border-radius: 50%; top: 34px; }
+  .sm-eye-left { left: 26px; } .sm-eye-right { right: 26px; }
+  .sm-cheek-left, .sm-cheek-right { position: absolute; width: 17px; height: 10px; background: rgba(255,150,170,0.45); border-radius: 50%; top: 62px; filter: blur(1.5px); }
+  .sm-cheek-left { left: 16px; } .sm-cheek-right { right: 16px; }
+  .sm-carrot { position: absolute; top: 55px; left: 50%; width: 0; height: 0; border-left: 28px solid #ff8c42; border-top: 8px solid transparent; border-bottom: 8px solid transparent; transform: translateX(-4px) rotate(4deg); filter: drop-shadow(0 2px 3px rgba(200,100,20,0.3)); }
+  .sm-mouth { position: absolute; bottom: 22px; left: 50%; transform: translateX(-50%); width: 28px; height: 3px; background: #1a1a2a; border-radius: 2px; transition: all 0.15s ease; }
+  .sm-mouth.singing { height: 18px; width: 22px; border-radius: 50%; background: #5a1a3a; animation: mouthSing 0.45s ease-in-out infinite; }
+  @keyframes mouthSing { 0%, 100% { height: 18px; } 50% { height: 8px; } }
+  .sm-tophat { position: absolute; top: 8px; left: 50%; transform: translateX(-50%); display: flex; flex-direction: column; align-items: center; z-index: 3; }
+  .sm-tophat-body { width: 66px; height: 40px; background: #2a2a3a; border-radius: 3px 3px 0 0; }
+  .sm-tophat-brim { width: 105px; height: 11px; background: #2a2a3a; border-radius: 3px; margin-top: -1px; }
+  .sm-scarf { position: absolute; top: 156px; left: 50%; transform: translateX(-50%); width: 88px; height: 18px; background: linear-gradient(180deg, #ff5a5a, #d63a3a); border-radius: 5px; z-index: 4; }
+  .sm-scarf::after { content: ''; position: absolute; right: 7px; top: 14px; width: 17px; height: 48px; background: linear-gradient(180deg, #d63a3a, #b02a2a); border-radius: 0 0 5px 5px; transform: rotate(-6deg); }
+  .ask-btn { background: linear-gradient(135deg, #b8a2e8, #9b7fd4); color: white; border: none; padding: 16px 30px; border-radius: 30px; font-size: 16px; font-weight: bold; cursor: pointer; box-shadow: 0 6px 22px rgba(155, 127, 212, 0.55); transition: all 0.2s; font-family: inherit; margin-top: 14px; letter-spacing: 0.3px; }
+  .ask-btn:hover:not(:disabled) { transform: translateY(-2px); box-shadow: 0 9px 28px rgba(155, 127, 212, 0.7); }
+  .ask-btn:active:not(:disabled) { transform: translateY(0); }
+  .ask-btn:disabled { opacity: 0.5; cursor: not-allowed; }
+  .reveal-zone { max-width: 400px; text-align: center; opacity: 0; transform: translateY(20px); transition: opacity 0.6s ease, transform 0.6s ease; pointer-events: none; }
+  .reveal-zone.visible { opacity: 1; transform: translateY(0); pointer-events: auto; }
+  .wish { font-size: 16px; color: #4a2a7a; line-height: 1.55; margin: 8px auto 12px; padding: 0 12px; font-style: italic; font-weight: 500; }
+  .wish-date { font-size: 11px; color: #8a6ab0; text-transform: uppercase; letter-spacing: 2px; margin-bottom: 4px; opacity: 0.8; }
+  .wish-toggle { background: transparent; border: none; color: #9b7fd4; font-size: 12px; cursor: pointer; padding: 4px 8px; margin-bottom: 14px; font-family: inherit; text-decoration: underline dotted; opacity: 0.85; }
+  .wish-toggle:hover { opacity: 1; }
+  .wish-yesterday { margin-bottom: 14px; padding: 12px; background: rgba(255,255,255,0.5); border-radius: 14px; animation: fadeInYest 0.3s ease; }
+  .wish--small { font-size: 14px; margin: 0; }
+  @keyframes fadeInYest { from { opacity: 0; transform: translateY(-6px); } to { opacity: 1; transform: translateY(0); } }
+  .countdown-box { background: rgba(255, 255, 255, 0.75); border-radius: 22px; padding: 20px 28px; box-shadow: 0 6px 24px rgba(155, 127, 212, 0.25); backdrop-filter: blur(8px); margin-bottom: 14px; }
+  .countdown-days { display: flex; align-items: baseline; justify-content: center; gap: 10px; }
+  #cdDays { font-size: 60px; font-weight: 800; color: #9b7fd4; line-height: 1; font-variant-numeric: tabular-nums; }
+  .days-label { font-size: 20px; color: #6a4a9a; font-weight: 600; }
+  .countdown-time { font-size: 17px; color: #8a6ab0; font-weight: 600; letter-spacing: 3px; margin-top: 8px; font-variant-numeric: tabular-nums; }
+  .countdown-target { font-size: 11px; color: #8a6ab0; opacity: 0.7; margin-top: 6px; text-transform: uppercase; letter-spacing: 3px; }
+  .share-btn { background: rgba(255,255,255,0.85); color: #6a4a9a; border: 1.5px solid #c9b8f0; padding: 12px 24px; border-radius: 26px; font-size: 14px; font-weight: 600; cursor: pointer; font-family: inherit; transition: all 0.2s; margin-bottom: 8px; display: inline-flex; align-items: center; gap: 8px; }
+  .share-btn:hover { background: #ffffff; transform: translateY(-1px); box-shadow: 0 4px 14px rgba(155,127,212,0.3); }
+  .share-btn:active { transform: translateY(0); }
+  .share-toast { position: fixed; bottom: 30px; left: 50%; transform: translateX(-50%) translateY(80px); background: #4a2a7a; color: white; padding: 12px 24px; border-radius: 24px; font-size: 14px; font-weight: 500; z-index: 200; opacity: 0; transition: all 0.35s ease; pointer-events: none; box-shadow: 0 8px 24px rgba(74, 42, 122, 0.4); }
+  .share-toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+  .credit { position: absolute; bottom: 20px; left: 50%; transform: translateX(-50%); font-size: 12px; color: #6a4a9a; opacity: 0.55; letter-spacing: 2px; white-space: nowrap; }
+  .snowflake { position: fixed; top: -50px; z-index: 50; pointer-events: none; animation: fall linear forwards; }
+  @keyframes fall { from { transform: translateY(0) rotate(0); } to { transform: translateY(115vh) rotate(540deg); } }
+  .white-wash { position: fixed; inset: 0; background: #ffffff; opacity: 0; pointer-events: none; z-index: 100; transition: opacity 0.75s ease; }
+  .white-wash.active { opacity: 1; }
+  .music-note { position: fixed; top: 45%; font-size: 26px; color: #9b7fd4; pointer-events: none; z-index: 20; text-shadow: 0 2px 6px rgba(155,127,212,0.4); animation: noteFloat 2s ease-out forwards; }
+  @keyframes noteFloat { 0% { opacity: 0; transform: translateY(0) rotate(-15deg) scale(0.7); } 20% { opacity: 1; transform: translateY(-30px) rotate(0deg) scale(1); } 100% { opacity: 0; transform: translateY(-220px) rotate(25deg) scale(1.1); } }
+</style>
+</head>
+<body>
+<div class="bg-pattern" id="bgPattern"></div>
+<div class="loader" id="loader">
+  <h2 class="loader-title">ежедневные пожелания<br>и обратный отсчет<br>до нового года 2027</h2>
+  <div class="loader-spinner">❄️</div>
+  <div class="loader-credit">madliz.design</div>
+</div>
+<div class="main">
+  <div class="snowman" id="snowman">
+    <div class="sm-tophat"><div class="sm-tophat-body"></div><div class="sm-tophat-brim"></div></div>
+    <div class="sm-head">
+      <div class="sm-eye-left"></div><div class="sm-eye-right"></div>
+      <div class="sm-cheek-left"></div><div class="sm-cheek-right"></div>
+      <div class="sm-carrot"></div>
+      <div class="sm-mouth" id="smMouth"></div>
+    </div>
+    <div class="sm-torso"><div class="sm-button1"></div><div class="sm-button2"></div><div class="sm-button3"></div></div>
+    <div class="sm-scarf"></div>
+  </div>
+  <div class="reveal-zone" id="revealZone"></div>
+  <button class="ask-btn" id="askBtn" onclick="startReveal()">сколько дней до нового года?</button>
+  <div class="credit">madliz.design</div>
+</div>
+<div class="white-wash" id="whiteWash"></div>
+<div class="share-toast" id="shareToast">ссылка скопирована! 🔗</div>
+
+<audio id="song" preload="auto">
+  <source src="serduchka.mp3" type="audio/mpeg">
+</audio>
+
+<script>
+let isRevealing = false;
+let countdownTimer = null;
+let singTimeout = null;
+let currentWishText = '';
+let currentCountdownText = '';
+const TARGET = new Date('2027-01-01T00:00:00');
+
+const WISHES = [
+  'Пусть этот день принесёт тебе много радости и тёплых моментов! 🎄',
+  'Пусть сбудутся все самые заветные мечты! ⭐',
+  'Пусть каждый день будет наполнен улыбками и смехом! 😊',
+  'Пусть рядом всегда будут близкие и любимые люди! ❤️',
+  'Пусть будет больше приключений и открытий! 🌟',
+  'Пусть удача сопутствует тебе во всех начинаниях! 🍀',
+  'Пусть этот день будет лучше предыдущего! 🎁',
+  'Пусть каждый час приносит что-то хорошее! ☃️',
+  'Пусть тепло и уют всегда будут в твоём доме! 🏠',
+  'Пусть сегодня случится что-то приятное и неожиданное! 🎉',
+  'Пусть все мечты сбудутся, а планы осуществятся! ✨',
+  'Пусть этот день будет полон любви и вдохновения! 💫',
+  'Пусть все дороги ведут туда, где тебя ждут! 🌈',
+  'Пусть будет больше поводов для счастья! 🎊',
+  'Пусть сегодня ты улыбнёшься чаще, чем вчера! 😄',
+  'Пусть каждый миг будет тёплым и уютным, как какао! ☕',
+  'Пусть этот день подарит встречу с кем-то важным! 💝',
+  'Пусть всё задуманное получится легко и в срок! 🎯',
+  'Пусть сегодня будет больше смеха, чем забот! 🎈',
+  'Пусть рядом будут те, кто тебя любит! 💖',
+  'Пусть этот день запомнится чем-то хорошим! 🌟',
+  'Пусть новогоднее настроение начнётся уже сегодня! 🎅',
+  'Пусть всё будет хорошо — даже если не по плану! 🌿',
+  'Пусть сегодня найдётся время для любимого дела! 📚',
+  'Пусть каждый день приближает тебя к мечте! 🚀',
+  'Пусть сегодня тебе скажут что-то очень приятное! 💬',
+  'Пусть этот день будет добрым и спокойным! 🕊️',
+  'Пусть улыбка не сходит с лица весь день! 😊',
+  'Пусть в жизни будет больше волшебства! 🪄',
+  'Пусть каждый день декабря будет как маленький праздник! 🎄',
+  'Пусть сегодня всё будет чуть лучше, чем вчера! 🌟'
+];
+
+function createBackgroundPattern() {
+  const pattern = document.getElementById('bgPattern');
+  const symbols = ['❄', '❅', '❆', '✻', '✼'];
+  for (let i = 0; i < 18; i++) {
+    const el = document.createElement('div');
+    el.className = 'bg-snow' + (Math.random() > 0.5 ? ' pulse' : '');
+    el.textContent = symbols[Math.floor(Math.random() * symbols.length)];
+    el.style.left = (Math.random() * 100) + 'vw';
+    el.style.top = (Math.random() * 100) + 'vh';
+    el.style.fontSize = (20 + Math.random() * 70) + 'px';
+    el.style.animationDuration = (14 + Math.random() * 20) + 's';
+    el.style.animationDelay = (Math.random() * -10) + 's';
+    pattern.appendChild(el);
+  }
+}
+
+function getLocalDayNumber(offsetDays = 0) {
+  const d = new Date();
+  const localMidnight = new Date(d.getFullYear(), d.getMonth(), d.getDate());
+  if (offsetDays) localMidnight.setDate(localMidnight.getDate() + offsetDays);
+  return Math.floor(localMidnight.getTime() / 86400000);
+}
+function getDailyWish(offsetDays = 0) {
+  const dayIndex = getLocalDayNumber(offsetDays);
+  return WISHES[((dayIndex % WISHES.length) + WISHES.length) % WISHES.length];
+}
+function formatTodayDate(offsetDays = 0) {
+  const d = new Date();
+  if (offsetDays) d.setDate(d.getDate() + offsetDays);
+  return d.toLocaleDateString('ru-RU', { day: 'numeric', month: 'long' });
+}
+
+let audioCtx = null;
+function getAudioCtx() {
+  if (!audioCtx) {
+    const AC = window.AudioContext || window.webkitAudioContext;
+    if (!AC) return null;
+    audioCtx = new AC();
+  }
+  if (audioCtx.state === 'suspended') audioCtx.resume();
+  return audioCtx;
+}
+function playSynthJingle() {
+  const ctx = getAudioCtx(); if (!ctx) return 0;
+  const melody = [ { n: 659, d: 0.26 }, { n: 659, d: 0.26 }, { n: 659, d: 0.5 }, { n: 659, d: 0.26 }, { n: 659, d: 0.26 }, { n: 659, d: 0.5 }, { n: 659, d: 0.26 }, { n: 783, d: 0.26 }, { n: 523, d: 0.26 }, { n: 587, d: 0.26 }, { n: 659, d: 0.8 }, { n: 698, d: 0.26 }, { n: 698, d: 0.26 }, { n: 698, d: 0.5 }, { n: 698, d: 0.26 }, { n: 659, d: 0.26 }, { n: 659, d: 0.5 }, { n: 659, d: 0.26 }, { n: 587, d: 0.26 }, { n: 587, d: 0.26 }, { n: 659, d: 0.26 }, { n: 587, d: 0.5 }, { n: 783, d: 0.5 } ];
+  let t = ctx.currentTime, total = 0;
+  melody.forEach(({ n, d }) => {
+    const osc = ctx.createOscillator(), gain = ctx.createGain();
+    osc.type = 'triangle'; osc.frequency.value = n;
+    gain.gain.setValueAtTime(0.0001, t); gain.gain.exponentialRampToValueAtTime(0.13, t + 0.02); gain.gain.exponentialRampToValueAtTime(0.0001, t + d * 0.95);
+    osc.connect(gain); gain.connect(ctx.destination); osc.start(t); osc.stop(t + d); t += d; total += d;
+  });
+  return total;
+}
+
+function updateCountdown() {
+  const now = new Date(); const diff = TARGET - now;
+  const daysEl = document.getElementById('cdDays'), timeEl = document.getElementById('cdTime');
+  if (!daysEl || !timeEl) return;
+  if (diff <= 0) { daysEl.textContent = '🎉'; timeEl.textContent = 'С Новым годом!'; currentCountdownText = 'С Новым годом!'; return; }
+  const days = Math.floor(diff / 86400000), hours = Math.floor((diff % 86400000) / 3600000), mins = Math.floor((diff % 3600000) / 60000), secs = Math.floor((diff % 60000) / 1000);
+  daysEl.textContent = days; timeEl.textContent = String(hours).padStart(2, '0') + ':' + String(mins).padStart(2, '0') + ':' + String(secs).padStart(2, '0');
+  currentCountdownText = `через ${days} дней`;
+}
+
+function startSnowfall() {
+  const symbols = ['❄', '❅', '❆', '✻', '✼'], colors = ['#ffffff', '#f0e8ff', '#e0d4f7', '#d0c0f0', '#c9b8f0'];
+  for (let i = 0; i < 90; i++) {
+    setTimeout(() => {
+      const flake = document.createElement('div'); flake.className = 'snowflake'; flake.textContent = symbols[Math.floor(Math.random() * symbols.length)];
+      flake.style.left = (Math.random() * 100) + 'vw'; flake.style.fontSize = (14 + Math.random() * 26) + 'px'; flake.style.color = colors[Math.floor(Math.random() * colors.length)];
+      flake.style.animationDuration = (0.7 + Math.random() * 0.9) + 's'; flake.style.textShadow = '0 0 10px rgba(255,255,255,0.9)';
+      document.body.appendChild(flake); setTimeout(() => flake.remove(), 2500);
+    }, i * 16);
+  }
+}
+
+async function startReveal() {
+  if (isRevealing) return; isRevealing = true;
+  const btn = document.getElementById('askBtn'); btn.disabled = true;
+  startSnowfall(); await sleep(750);
+  document.getElementById('whiteWash').classList.add('active'); await sleep(800);
+  populateReveal(); await sleep(350);
+  document.getElementById('whiteWash').classList.remove('active'); await sleep(750);
+  startSinging();
+  btn.textContent = '🎄 ещё раз?'; btn.disabled = false; isRevealing = false;
+}
+function sleep(ms) { return new Promise(r => setTimeout(r, ms)); }
+
+function populateReveal() {
+  const zone = document.getElementById('revealZone'); currentWishText = getDailyWish(0);
+  zone.innerHTML = `
+    <div class="wish-date">пожелание на ${formatTodayDate(0)}</div>
+    <div class="wish">${currentWishText}</div>
+    <button class="wish-toggle" onclick="toggleYesterday(this)">показать вчерашнее ▾</button>
+    <div class="wish-yesterday" id="wishYesterday" style="display:none">
+      <div class="wish-date">пожелание на ${formatTodayDate(-1)}</div>
+      <div class="wish wish--small">${getDailyWish(-1)}</div>
+    </div>
+    <div class="countdown-box">
+      <div class="countdown-days"><span id="cdDays">0</span><span class="days-label">дней</span></div>
+      <div class="countdown-time" id="cdTime">00:00:00</div>
+      <div class="countdown-target">до нового года 2027</div>
+    </div>
+    <button class="share-btn" onclick="shareWish()"><span>📤</span> поделиться с другом</button>
+  `;
+  zone.classList.add('visible'); updateCountdown();
+  if (countdownTimer) clearInterval(countdownTimer);
+  countdownTimer = setInterval(updateCountdown, 1000);
+}
+
+function toggleYesterday(btn) {
+  const block = document.getElementById('wishYesterday'); if (!block) return;
+  const isHidden = block.style.display === 'none';
+  block.style.display = isHidden ? 'block' : 'none';
+  btn.textContent = isHidden ? 'скрыть ▴' : 'показать вчерашнее ▾';
+}
+
+async function shareWish() {
+  const text = `🎄 Моё пожелание на сегодня:\n\n"${currentWishText}"\n\nДо Нового года 2027 осталось ${currentCountdownText}! ⛄❄️\n\nОткрой и узнай своё: ${window.location.href}`;
+  if (navigator.share) {
+    try { await navigator.share({ title: 'Новогоднее пожелание', text: text, url: window.location.href }); return; } catch (e) {}
+  }
+  try {
+    if (navigator.clipboard && navigator.clipboard.writeText) { await navigator.clipboard.writeText(text); showToast('текст скопирован! 📋'); } 
+    else {
+      const ta = document.createElement('textarea'); ta.value = text; ta.style.position = 'fixed'; ta.style.opacity = '0';
+      document.body.appendChild(ta); ta.select(); document.execCommand('copy'); document.body.removeChild(ta); showToast('текст скопирован! 📋');
+    }
+  } catch (e) { showToast('не удалось скопировать 😕'); }
+}
+function showToast(msg) {
+  const toast = document.getElementById('shareToast'); toast.textContent = msg; toast.classList.add('show');
+  setTimeout(() => toast.classList.remove('show'), 2200);
+}
+
+function startSinging() {
+  document.getElementById('snowman').classList.add('singing');
+  document.getElementById('smMouth').classList.add('singing');
+  showMusicNotes();
+  const song = document.getElementById('song'); let synthDuration = 0;
+  if (song && !song.error && song.readyState >= 2) {
+    song.currentTime = 0; song.volume = 0.65;
+    const playPromise = song.play();
+    if (playPromise !== undefined) { playPromise.then(() => { song.onended = stopSinging; }).catch(() => { synthDuration = playSynthJingle(); }); }
+  } else { synthDuration = playSynthJingle(); }
+  const duration = synthDuration > 0 ? synthDuration * 1000 + 300 : 18000;
+  if (singTimeout) clearTimeout(singTimeout);
+  singTimeout = setTimeout(stopSinging, duration);
+}
+function stopSinging() {
+  document.getElementById('snowman').classList.remove('singing');
+  document.getElementById('smMouth').classList.remove('singing');
+  if (singTimeout) { clearTimeout(singTimeout); singTimeout = null; }
+  const song = document.getElementById('song'); if (song && !song.paused) song.pause();
+}
+
+function showMusicNotes() {
+  const symbols = ['♪', '♫', '🎵', '🎶', '❄️'];
+  for (let i = 0; i < 14; i++) {
+    setTimeout(() => {
+      const note = document.createElement('div'); note.className = 'music-note'; note.textContent = symbols[Math.floor(Math.random() * symbols.length)];
+      note.style.left = (35 + Math.random() * 30) + '%'; note.style.animationDuration = (1.6 + Math.random() * 0.8) + 's';
+      document.body.appendChild(note); setTimeout(() => note.remove(), 2600);
+    }, i * 280);
+  }
+}
+
+createBackgroundPattern();
+setTimeout(() => { const loader = document.getElementById('loader'); loader.classList.add('hide'); setTimeout(() => loader.remove(), 900); }, 4200);
+</script>
+</body>
+</html>
